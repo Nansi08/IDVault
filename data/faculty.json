@@ -1,1 +1,14 @@
-{}
+{
+  "dean@verilock.edu": {
+    "name": "Dean Admin",
+    "password": "deanpass",
+    "wallet": "0x685e0FCae159458EEBe1cCE7f7e2d1B86A28C454",
+    "designation": "Dean of Academics"
+  },
+  "test@edu.in": {
+    "name": "test",
+    "password": "12345",
+    "wallet": "0xa254446218255BEE33f8eC52BF24b2c8d2F9c2c3",
+    "designation": "piemr"
+  }
+}

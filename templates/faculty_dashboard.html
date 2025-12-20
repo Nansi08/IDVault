@@ -1,10 +1,130 @@
 {% extends "base.html" %}
+{% block title %}College Dashboard · VeriLock{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-purple-800 via-indigo-700 to-blue-800 text-white p-10">
-  <h1 class="text-4xl font-bold mb-4">Faculty Dashboard</h1>
-  <p class="text-lg mb-8">View student uploads and verify authenticity manually.</p>
-  <div class="space-x-4">
-    <a href="/verify" class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded-lg">Check Documents</a>
+<section id="college-app" class="space-y-8">
+  
+  <div class="border border-gray-800 rounded-2xl bg-gray-900/60">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between p-6 border-b border-gray-800">
+      <div>
+        <h2 class="text-xl font-semibold text-white">Documents awaiting approval</h2>
+        <p class="text-sm text-gray-400">Only students who granted access are listed.</p>
+      </div>
+      <button id="college-refresh" class="mt-4 md:mt-0 px-4 py-2 rounded-lg border border-gray-700 hover:border-purple-300 transition">
+        Refresh queue
+      </button>
+    </header>
+    <div id="college-empty" class="p-8 text-center text-gray-500 hidden">
+      No documents are pending review. Grab a coffee ☕️
+    </div>
+    <div id="college-list" class="divide-y divide-gray-800"></div>
   </div>
-</div>
+
+  <template id="college-row-template">
+    <div class="p-6 flex flex-col gap-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <p class="text-lg font-semibold text-white doc-name"></p>
+          <p class="text-xs text-gray-400">Student <span class="student-name font-medium text-gray-200"></span></p>
+          <p class="text-xs text-gray-500">Wallet <span class="student-wallet font-mono"></span></p>
+        </div>
+        <button class="verify-btn px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 transition text-white">
+          Verify & issue VC
+        </button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
+        <p><span class="text-gray-500">Hash:</span> <span class="doc-hash font-mono text-xs"></span></p>
+        <p><span class="text-gray-500">IPFS:</span> <a class="doc-cid text-indigo-300 hover:text-indigo-200" target="_blank" rel="noopener">Open</a></p>
+      </div>
+    </div>
+  </template>
+</section>
+
+<script>
+  const collegeApp = (() => {
+    const state = { documents: [] };
+    const elements = {
+      list: document.getElementById("college-list"),
+      empty: document.getElementById("college-empty"),
+      refreshBtn: document.getElementById("college-refresh"),
+      template: document.getElementById("college-row-template"),
+    };
+
+    async function parseJsonResponse(response) {
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("application/json")) {
+        return response.json();
+      }
+      const fallbackText = await response.text();
+      if (!fallbackText) return {};
+      try {
+        return JSON.parse(fallbackText);
+      } catch (_err) {
+        return { error: fallbackText };
+      }
+    }
+
+    async function loadDocuments() {
+      elements.refreshBtn.disabled = true;
+      try {
+        const res = await fetch("/api/college/documents");
+        const payload = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(payload.error || "Unable to load queue");
+        state.documents = payload.documents || [];
+        renderDocuments();
+      } finally {
+        elements.refreshBtn.disabled = false;
+      }
+    }
+
+    function renderDocuments() {
+      elements.list.innerHTML = "";
+      if (!state.documents.length) {
+        elements.empty.classList.remove("hidden");
+        return;
+      }
+      elements.empty.classList.add("hidden");
+      state.documents.forEach((doc) => {
+        const node = elements.template.content.cloneNode(true);
+        node.querySelector(".doc-name").textContent = doc.docName;
+        node.querySelector(".doc-hash").textContent = doc.docHash;
+        node.querySelector(".doc-cid").href = doc.ipfsGatewayUrl || "#";
+        node.querySelector(".student-name").textContent = doc.studentName || "Unknown student";
+        node.querySelector(".student-wallet").textContent = doc.studentAddress;
+        const button = node.querySelector(".verify-btn");
+        button.onclick = () => verifyDocument(doc.studentAddress, doc.docId, button);
+        elements.list.appendChild(node);
+      });
+    }
+
+    async function verifyDocument(studentWallet, docId, button) {
+      button.disabled = true;
+      button.textContent = "Verifying…";
+      const res = await fetch("/api/college/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentWallet, docId }),
+      });
+      const payload = await parseJsonResponse(res);
+      if (!res.ok) {
+        alert(payload.error || "Verification failed");
+      } else {
+        alert("Document verified! VC will appear for the student shortly.");
+        loadDocuments().catch((err) => alert(err.message));
+      }
+      button.disabled = false;
+      button.textContent = "Verify & issue VC";
+    }
+
+    function init() {
+      elements.refreshBtn.addEventListener("click", () => {
+        loadDocuments().catch((err) => alert(err.message));
+      });
+      loadDocuments().catch((err) => alert(err.message));
+    }
+
+    return { init };
+  })();
+
+  document.addEventListener("DOMContentLoaded", () => collegeApp.init());
+</script>
 {% endblock %}

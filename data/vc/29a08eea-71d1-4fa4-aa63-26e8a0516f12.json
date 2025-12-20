@@ -1,0 +1,20 @@
+{
+  "vcUuid": "29a08eea-71d1-4fa4-aa63-26e8a0516f12",
+  "student": {
+    "address": "0xbfE15974824426d9Fc91894F3E64fAe3CaB9278C",
+    "name": "Nansi Guru",
+    "username": "nansiguru"
+  },
+  "document": {
+    "idOnChain": 0,
+    "name": "hello",
+    "hash": "bc03aac6c3d533afe11d30a4c970b93589be51808e6dff2194875817a93dee7c",
+    "ipfsCid": "QmVjDDbNori8ZoqkwM1GFYBvC5VUg4DTXaTQzC4v322d4N"
+  },
+  "issuer": {
+    "name": "VeriLock College",
+    "address": "0x685e0FCae159458EEBe1cCE7f7e2d1B86A28C454"
+  },
+  "verifiedAt": "2025-11-28T09:35:34.373779+00:00",
+  "vcVersion": "1.0"
+}

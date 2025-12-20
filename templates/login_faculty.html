@@ -1,22 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Faculty Login | IDVault</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <div class="login-container">
-    <h2>Faculty Login</h2>
-    <form method="POST" action="{{ url_for('login', role='faculty') }}">
-      <input type="email" name="email" placeholder="Email" required />
-      <input type="password" name="password" placeholder="Password" required />
-      <button type="submit">Login</button>
-    </form>
-
-    <p>Don’t have an account?
-      <a href="{{ url_for('signup', role='faculty') }}">Create one here</a>.
-    </p>
-  </div>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}College Login · VeriLock{% endblock %}
+{% block content %}
+<section class="max-w-lg mx-auto bg-gray-900/60 border border-gray-800 rounded-2xl p-8 backdrop-blur">
+  <h1 class="text-2xl font-semibold text-white mb-2">College Login</h1>
+  <p class="text-sm text-gray-400 mb-6">
+    Sign in to review student submissions and issue verifiable credentials.
+  </p>
+  <form method="POST" action="{{ url_for('login', role='faculty') }}" class="space-y-4">
+    <div>
+      <label class="block text-sm text-gray-400 mb-1">Email</label>
+      <input type="email" name="email" class="text-input" placeholder="agency@college.edu" required />
+    </div>
+    <div>
+      <label class="block text-sm text-gray-400 mb-1">Password</label>
+      <input type="password" name="password" class="text-input" placeholder="••••••••" required />
+    </div>
+    <button type="submit" class="primary-btn w-full">Login</button>
+  </form>
+  <p class="text-sm text-gray-400 mt-4">
+    Need access?
+    <a href="{{ url_for('signup', role='faculty') }}" class="text-purple-300 hover:text-purple-200">Request an account</a>
+  </p>
+</section>
+{% endblock %}

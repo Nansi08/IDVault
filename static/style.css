@@ -117,6 +117,15 @@ h2 {
 .primary-btn:hover {
   transform: translateY(-2px);
 }
+.status-pill {
+  padding: 0.15rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
 
 /* Footer */
 footer {

@@ -1,2 +1,5 @@
 flask
 web3
+python-dotenv
+ipfshttpclient
+py-solc-x

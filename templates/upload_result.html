@@ -14,8 +14,8 @@
     </div>
 
     <div class="mt-8 flex justify-center gap-4">
-      <a href="/upload" class="px-6 py-2 rounded-full border border-purple-500 text-purple-400 hover:bg-purple-600 hover:text-white transition">Upload Another</a>
-      <a href="/verify" class="btn-gradient px-6 py-2 rounded-full text-white">Verify Document</a>
+      <a href="{{ url_for('legacy_upload_redirect') }}" class="px-6 py-2 rounded-full border border-purple-500 text-purple-400 hover:bg-purple-600 hover:text-white transition">Upload Another</a>
+      <a href="{{ url_for('legacy_verify_redirect') }}" class="btn-gradient px-6 py-2 rounded-full text-white">Verify Document</a>
     </div>
   </div>
 </section>

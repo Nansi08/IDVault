@@ -1,11 +1,246 @@
 {% extends "base.html" %}
+{% block title %}Student Dashboard · VeriLock{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-blue-800 via-indigo-700 to-blue-900 text-white p-10">
-  <h1 class="text-4xl font-bold mb-4">Student Dashboard</h1>
-  <p class="text-lg mb-8">Welcome! Upload your academic documents securely.</p>
-  <div class="space-x-4">
-    <a href="/upload" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded-lg">Upload Document</a>
-    <a href="/verify" class="px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg">Verify Document</a>
+<section id="student-app" class="space-y-10">
+  <div class="grid md:grid-cols-3 gap-6">
+    <article class="md:col-span-2 border border-gray-800 rounded-2xl p-6 bg-gray-900/60">
+      <header class="mb-6">
+        <h2 class="text-xl font-semibold text-white">Upload a new document</h2>
+        <p class="text-sm text-gray-400">Files are hashed, pinned to IPFS, and registered on-chain.</p>
+      </header>
+      <form id="upload-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-400 mb-1">Document name</label>
+          <input type="text" name="doc_name" placeholder="Transcript - Semester 6" class="text-input" required />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-1">Select file</label>
+          <input type="file" name="file" class="file-input" required />
+        </div>
+        <button type="submit" class="primary-btn">Upload & Register</button>
+      </form>
+      <p id="upload-status" class="text-sm text-gray-400 mt-4 hidden"></p>
+    </article>
+    
   </div>
-</div>
+
+  <div class="border border-gray-800 rounded-2xl bg-gray-900/60">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between p-6 border-b border-gray-800">
+      <div>
+        <h2 class="text-xl font-semibold text-white">Your documents</h2>
+        <p class="text-sm text-gray-400">Manage access controls and download verifiable credentials.</p>
+      </div>
+      <button id="refresh-docs" class="mt-4 md:mt-0 px-4 py-2 rounded-lg border border-gray-700 hover:border-purple-300 transition">
+        Refresh
+      </button>
+    </header>
+    <div id="documents-empty" class="p-8 text-center text-gray-500 hidden">
+      No documents yet. Upload your first credential to get started.
+    </div>
+    <div id="documents-list" class="divide-y divide-gray-800"></div>
+  </div>
+
+  <template id="document-row-template">
+    <div class="p-6 flex flex-col gap-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <p class="text-lg font-semibold text-white doc-name"></p>
+          <p class="text-xs text-gray-400">Uploaded <span class="doc-date"></span></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="status-pill access-pill"></span>
+          <span class="status-pill verify-pill"></span>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
+        <p><span class="text-gray-500">Doc hash:</span> <span class="doc-hash font-mono text-xs"></span></p>
+        <p><span class="text-gray-500">IPFS CID:</span> <span class="doc-cid font-mono text-xs"></span></p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button class="px-4 py-2 rounded-lg border border-gray-700 hover:border-purple-300 transition toggle-access-btn"></button>
+        <a class="px-4 py-2 rounded-lg border border-gray-700 hover:border-blue-300 transition open-ipfs-btn" target="_blank" rel="noopener">
+          Open on IPFS
+        </a>
+        <button class="px-4 py-2 rounded-lg border border-gray-700 hover:border-green-300 transition view-vc-btn" disabled>
+          View VC
+        </button>
+        <a class="px-4 py-2 rounded-lg border border-gray-700 hover:border-emerald-300 transition download-vc-btn hidden" target="_blank" rel="noopener">
+          Download VC
+        </a>
+      </div>
+      <pre class="vc-preview hidden bg-black/40 border border-gray-800 rounded-xl p-4 text-xs text-lime-200 overflow-x-auto"></pre>
+    </div>
+  </template>
+</section>
+
+<script>
+  const ipfsGateway = {{ ipfs_gateway|tojson|safe }};
+  const studentApp = (() => {
+    const state = {
+      documents: [],
+      vcCache: {},
+    };
+
+    const elements = {
+      list: document.getElementById("documents-list"),
+      empty: document.getElementById("documents-empty"),
+      uploadForm: document.getElementById("upload-form"),
+      uploadStatus: document.getElementById("upload-status"),
+      refreshBtn: document.getElementById("refresh-docs"),
+      template: document.getElementById("document-row-template"),
+    };
+
+    async function parseJsonResponse(response) {
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("application/json")) {
+        return response.json();
+      }
+
+      const fallbackText = await response.text();
+      if (!fallbackText) {
+        return {};
+      }
+
+      try {
+        return JSON.parse(fallbackText);
+      } catch (err) {
+        return { error: fallbackText };
+      }
+    }
+
+    async function loadDocuments() {
+      elements.refreshBtn.disabled = true;
+      try {
+        const res = await fetch("/api/student/documents");
+        const payload = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(payload.error || "Unable to load documents");
+        state.documents = payload.documents || [];
+        renderDocuments();
+      } finally {
+        elements.refreshBtn.disabled = false;
+      }
+    }
+
+    function renderDocuments() {
+      elements.list.innerHTML = "";
+      if (!state.documents.length) {
+        elements.empty.classList.remove("hidden");
+        return;
+      }
+      elements.empty.classList.add("hidden");
+      state.documents.forEach((doc) => {
+        const node = elements.template.content.cloneNode(true);
+        node.querySelector(".doc-name").textContent = doc.docName;
+        node.querySelector(".doc-date").textContent = new Date(doc.uploadedAt * 1000).toLocaleString();
+        node.querySelector(".doc-hash").textContent = doc.docHash;
+        node.querySelector(".doc-cid").textContent = doc.ipfsCid;
+        node.querySelector(".open-ipfs-btn").href = doc.ipfsGatewayUrl || "#";
+
+        const accessPill = node.querySelector(".access-pill");
+        accessPill.textContent = doc.canAccess ? "Access granted" : "Access revoked";
+        accessPill.className = `status-pill ${doc.canAccess ? "bg-emerald-500/20 text-emerald-300" : "bg-yellow-500/20 text-yellow-300"}`;
+
+        const verifyPill = node.querySelector(".verify-pill");
+        verifyPill.textContent = doc.isVerified ? "Verified" : "Pending verification";
+        verifyPill.className = `status-pill ${doc.isVerified ? "bg-sky-500/20 text-sky-300" : "bg-gray-700 text-gray-300"}`;
+
+        const toggleBtn = node.querySelector(".toggle-access-btn");
+        toggleBtn.textContent = doc.canAccess ? "Revoke Access" : "Give Access";
+        toggleBtn.onclick = () =>
+          toggleAccess(doc.docId, !doc.canAccess).catch((err) => alert(err.message));
+
+        const viewBtn = node.querySelector(".view-vc-btn");
+        const downloadBtn = node.querySelector(".download-vc-btn");
+        const preview = node.querySelector(".vc-preview");
+        viewBtn.disabled = !doc.vcAvailable;
+        downloadBtn.classList.toggle("hidden", !doc.vcCid);
+        if (doc.vcCid) {
+          downloadBtn.href = `${ipfsGateway}${doc.vcCid}`;
+        }
+        viewBtn.onclick = () =>
+          toggleVcPreview(doc.docId, preview, viewBtn, downloadBtn, doc.vcCid).catch((err) =>
+            alert(err.message)
+          );
+        elements.list.appendChild(node);
+      });
+    }
+
+    async function toggleAccess(docId, allow) {
+      const res = await fetch(`/api/student/documents/${docId}/access`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ allow }),
+      });
+      const payload = await parseJsonResponse(res);
+      if (!res.ok) throw new Error(payload.error || "Unable to update access");
+      state.documents = payload.documents || [];
+      renderDocuments();
+    }
+
+    async function toggleVcPreview(docId, previewNode, viewBtn, downloadBtn, vcCid) {
+      if (!vcCid) {
+        throw new Error("Verifiable credential not ready yet.");
+      }
+      if (previewNode.dataset.visible === "true") {
+        previewNode.classList.add("hidden");
+        previewNode.dataset.visible = "false";
+        viewBtn.textContent = "View VC";
+        return;
+      }
+      if (!state.vcCache[docId]) {
+        const res = await fetch(`/api/student/documents/${docId}/vc`);
+        const payload = await parseJsonResponse(res);
+        if (!res.ok) {
+          throw new Error(payload.error || "Unable to fetch VC");
+        }
+        state.vcCache[docId] = payload;
+        downloadBtn.href = payload.gatewayUrl;
+          downloadBtn.classList.remove("hidden");
+      }
+      previewNode.textContent = JSON.stringify(state.vcCache[docId].vc, null, 2);
+      previewNode.classList.remove("hidden");
+      previewNode.dataset.visible = "true";
+      viewBtn.textContent = "Hide VC";
+    }
+
+    async function handleUpload(event) {
+      event.preventDefault();
+      elements.uploadStatus.classList.remove("hidden");
+      elements.uploadStatus.classList.remove("text-red-400");
+      elements.uploadStatus.textContent = "Uploading…";
+      const formData = new FormData(elements.uploadForm);
+      const res = await fetch("/api/student/documents", {
+        method: "POST",
+        body: formData,
+      });
+      const payload = await parseJsonResponse(res);
+      if (!res.ok) {
+        elements.uploadStatus.textContent = payload.error || "Upload failed";
+        elements.uploadStatus.classList.add("text-red-400");
+        return;
+      }
+      elements.uploadStatus.textContent = "Document uploaded successfully!";
+      elements.uploadForm.reset();
+      state.documents = payload.documents || [];
+      renderDocuments();
+    }
+
+    function init() {
+      elements.uploadForm.addEventListener("submit", (e) => {
+        handleUpload(e).catch((err) => {
+          elements.uploadStatus.textContent = err.message;
+          elements.uploadStatus.classList.add("text-red-400");
+        });
+      });
+      elements.refreshBtn.addEventListener("click", () => {
+        loadDocuments().catch((err) => alert(err.message));
+      });
+      loadDocuments().catch((err) => alert(err.message));
+    }
+
+    return { init };
+  })();
+
+  document.addEventListener("DOMContentLoaded", () => studentApp.init());
+</script>
 {% endblock %}

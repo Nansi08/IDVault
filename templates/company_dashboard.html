@@ -1,10 +1,138 @@
 {% extends "base.html" %}
+{% block title %}Company Portal · VeriLock{% endblock %}
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-teal-800 via-blue-700 to-indigo-700 text-white p-10">
-  <h1 class="text-4xl font-bold mb-4">Recruiter Dashboard</h1>
-  <p class="text-lg mb-8">View verified student details securely.</p>
-  <div class="space-x-4">
-    <a href="/verify" class="px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg">View Verified Students</a>
+<section id="company-app" class="space-y-10">
+  <header class="border border-gray-800 rounded-2xl p-6 bg-gray-900/60">
+    <h1 class="text-2xl font-semibold text-white mb-2">Search verifiable credentials</h1>
+    <p class="text-sm text-gray-400">Enter a student username or wallet to retrieve only verified and permissioned documents.</p>
+    <form id="company-search" class="mt-6 flex flex-col md:flex-row gap-3">
+      <input type="text" name="query" placeholder="student-username or 0xWallet" class="text-input flex-1" required />
+      <button type="submit" class="primary-btn md:w-48">Search</button>
+    </form>
+    <p id="company-status" class="text-sm text-gray-400 mt-3"></p>
+  </header>
+
+  <div id="company-results" class="space-y-6"></div>
+  <div id="company-empty" class="text-center text-gray-500 hidden">
+    Results will appear here after you perform a search.
   </div>
-</div>
+
+  <template id="company-card-template">
+    <article class="border border-gray-800 rounded-2xl p-6 bg-gray-900/60 space-y-4">
+      <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <p class="text-lg font-semibold text-white doc-name"></p>
+          <p class="text-xs text-gray-400">Student wallet <span class="student-wallet font-mono"></span></p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Verified on-chain</span>
+      </header>
+      <div class="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
+        <p><span class="text-gray-500">Hash:</span> <span class="doc-hash font-mono text-xs"></span></p>
+        <p><span class="text-gray-500"></span> <a class="doc-cid text-indigo-300 hover:text-indigo-200" target="_blank" rel="noopener"></a></p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a class="download-vc px-4 py-2 rounded-lg border border-gray-700 hover:border-emerald-300 transition" target="_blank" rel="noopener">
+          Download VC JSON
+        </a>
+        <button class="toggle-vc px-4 py-2 rounded-lg border border-gray-700 hover:border-purple-300 transition">
+          View VC 
+        </button>
+      </div>
+      <pre class="vc-json hidden bg-black/40 border border-gray-800 rounded-xl p-4 text-xs text-lime-200 overflow-x-auto"></pre>
+    </article>
+  </template>
+</section>
+
+<script>
+  const companyApp = (() => {
+    const state = {
+      documents: [],
+      studentWallet: null,
+    };
+
+    const elements = {
+      form: document.getElementById("company-search"),
+      status: document.getElementById("company-status"),
+      results: document.getElementById("company-results"),
+      empty: document.getElementById("company-empty"),
+      template: document.getElementById("company-card-template"),
+    };
+
+    async function parseJsonResponse(response) {
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("application/json")) {
+        return response.json();
+      }
+      const fallbackText = await response.text();
+      if (!fallbackText) return {};
+      try {
+        return JSON.parse(fallbackText);
+      } catch (_err) {
+        return { error: fallbackText };
+      }
+    }
+
+    async function search(query) {
+      elements.status.textContent = "Searching blockchain…";
+      const res = await fetch(`/api/company/documents?query=${encodeURIComponent(query)}`);
+      const payload = await parseJsonResponse(res);
+      if (!res.ok) {
+        throw new Error(payload.error || "Unable to fetch documents");
+      }
+      state.documents = payload.documents || [];
+      state.studentWallet = payload.studentWallet;
+      render();
+      elements.status.textContent = state.documents.length
+        ? `Showing ${state.documents.length} verified document(s)`
+        : "No verified documents available for this student.";
+    }
+
+    function render() {
+      elements.results.innerHTML = "";
+      if (!state.documents.length) {
+        elements.empty.classList.remove("hidden");
+        return;
+      }
+      elements.empty.classList.add("hidden");
+      state.documents.forEach((doc) => {
+        const node = elements.template.content.cloneNode(true);
+        node.querySelector(".doc-name").textContent = doc.docName;
+        node.querySelector(".doc-hash").textContent = doc.docHash;
+        node.querySelector(".doc-cid").href = doc.ipfsGatewayUrl || "#";
+        node.querySelector(".student-wallet").textContent = state.studentWallet;
+        const download = node.querySelector(".download-vc");
+        const toggle = node.querySelector(".toggle-vc");
+        const pre = node.querySelector(".vc-json");
+        if (doc.vcGatewayUrl) {
+          download.href = doc.vcGatewayUrl;
+        } else {
+          download.classList.add("hidden");
+        }
+        pre.textContent = doc.vc ? JSON.stringify(doc.vc, null, 2) : "VC payload unavailable.";
+        toggle.onclick = () => {
+          const isHidden = pre.classList.toggle("hidden");
+          toggle.textContent = isHidden ? "View VC payload" : "Hide VC payload";
+        };
+        elements.results.appendChild(node);
+      });
+    }
+
+    function init() {
+      elements.form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const raw = new FormData(elements.form).get("query") || "";
+        const query = raw.toString().trim();
+        if (!query) return;
+        search(query).catch((err) => {
+          elements.status.textContent = err.message;
+        });
+      });
+      elements.empty.classList.remove("hidden");
+    }
+
+    return { init };
+  })();
+
+  document.addEventListener("DOMContentLoaded", () => companyApp.init());
+</script>
 {% endblock %}

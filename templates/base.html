@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}VeriLock{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
     <style>
       body {
         background: radial-gradient(ellipse at top, #0b0b1f, #050510);
@@ -14,54 +15,75 @@
       }
       .btn-gradient {
         background: linear-gradient(90deg, #7e22ce, #3b82f6);
-        transition: all 0.3s ease;
+        transition: all 0.2s ease;
       }
       .btn-gradient:hover {
-        filter: brightness(1.2);
-        transform: translateY(-2px);
-      }
-      .glow {
-        box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+        filter: brightness(1.1);
+        transform: translateY(-1px);
       }
       header {
-        backdrop-filter: blur(10px);
-        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(12px);
+        background: rgba(3, 7, 29, 0.55);
       }
     </style>
+    {% block head %}{% endblock %}
   </head>
-
   <body class="flex flex-col min-h-screen">
-    <header class="w-full border-b border-gray-800 fixed top-0 z-50">
-      <nav class="max-w-7xl mx-auto flex items-center justify-between p-4">
-        <!-- Left side: VeriLock logo -->
-        <a href="{{ url_for('index') }}"
-           class="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 text-transparent bg-clip-text">
-          VeriLock
-        </a>
-
-        <!-- Navigation logic -->
-        {% set page = request.endpoint %}
-        
-        {% if page in ['index', 'about', 'features'] %}
-          <!-- Show full menu on Home, About, Features -->
-          <div class="space-x-6">
-            <a href="{{ url_for('index') }}" class="text-gray-300 hover:text-white transition">Home</a>
-            <a href="{{ url_for('about') }}" class="text-gray-300 hover:text-white transition">About</a>
-            <a href="{{ url_for('features') }}" class="text-gray-300 hover:text-white transition">Features</a>
+    <header class="w-full border-b border-gray-800 fixed top-0 z-40">
+      <nav class="max-w-7xl mx-auto flex items-center justify-between p-4 text-sm">
+        <div class="flex items-center space-x-8">
+          <a href="{{ url_for('index') }}"
+             class="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 text-transparent bg-clip-text">
+            VeriLock
+          </a>
+          <div class="hidden md:flex items-center space-x-4 text-gray-300">
+            <a href="{{ url_for('about') }}" class="hover:text-white transition">About</a>
+            <a href="{{ url_for('features') }}" class="hover:text-white transition">Features</a>
+            {% if session_role == 'student' %}
+              <a href="{{ url_for('student_dashboard') }}" class="hover:text-white transition">Student</a>
+            {% endif %}
+            {% if session_role == 'faculty' %}
+              <a href="{{ url_for('faculty_dashboard') }}" class="hover:text-white transition">College</a>
+            {% endif %}
+            {% if session_role == 'company' %}
+              <a href="{{ url_for('company_dashboard') }}" class="hover:text-white transition">Company</a>
+            {% endif %}
           </div>
-        {% else %}
-          <!-- Show only Back button on all other pages -->
-          <div>
-            <button onclick="history.back()" class="text-gray-300 hover:text-white transition">
-              ← Back
-            </button>
-          </div>
-        {% endif %}
+        </div>
+        <div class="flex items-center space-x-3 text-gray-200">
+          {% if session_role %}
+            <div class="text-right">
+              <p class="text-xs text-gray-400">Signed in as</p>
+              <p class="font-semibold">{{ session_name or session_role|capitalize }}</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="px-3 py-1.5 rounded-md border border-gray-700 hover:border-purple-400 transition">
+              Logout
+            </a>
+          {% else %}
+            <a href="{{ url_for('login', role='student') }}" class="px-3 py-1.5 rounded-md border border-gray-800 hover:border-purple-400 transition">
+              Login
+            </a>
+          {% endif %}
+        </div>
       </nav>
     </header>
 
-    <main class="flex-grow pt-24 pb-16">
-      {% block content %}{% endblock %}
+    <main class="flex-grow pt-28 pb-12">
+      <div class="max-w-6xl mx-auto px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="space-y-2 mb-6">
+              {% for category, message in messages %}
+                <div class="rounded-md border border-gray-700 p-3 text-sm bg-gray-900">
+                  <span class="font-semibold text-purple-300">{{ category|capitalize }}:</span>
+                  <span class="text-gray-200 ml-2">{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
     </main>
 
     <footer class="border-t border-gray-800 py-6 text-center text-gray-500 text-sm">

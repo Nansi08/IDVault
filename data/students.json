@@ -1,10 +1,26 @@
 {
-    "nansiiguru143@gmail.com": {
-        "name": "Nansi Guru",
-        "password": "nansi123"
-    },
-    "nansi@student.com": {
-        "name": "Nansi Guru",
-        "password": "12345"
-    }
+  "nansiiguru143@gmail.com": {
+    "name": "Nansi Guru",
+    "password": "nansi123",
+    "wallet": "0xbfE15974824426d9Fc91894F3E64fAe3CaB9278C",
+    "username": "nansiguru"
+  },
+  "nansi@student.com": {
+    "name": "Nansi Guru",
+    "password": "12345",
+    "wallet": "0x20B55FB82c4C0BCC5472573680FC788897f8960a",
+    "username": "nansi_student"
+  },
+  "test@gmail.com": {
+    "name": "Nansi",
+    "password": "12345",
+    "wallet": "0xa254446218255BEE33f8eC52BF24b2c8d2F9c2c3",
+    "username": "test"
+  },
+  "test2@gmail.com": {
+    "name": "test2",
+    "password": "12345",
+    "wallet": "0xa254446218255BEE33f8eC52BF24b2c8d2F9c2c3",
+    "username": "test"
+  }
 }

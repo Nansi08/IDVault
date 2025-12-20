@@ -1,0 +1,20 @@
+{
+  "vcUuid": "7c69b1e2-1d84-475d-9615-e1fc3611cb23",
+  "student": {
+    "address": "0xa254446218255BEE33f8eC52BF24b2c8d2F9c2c3",
+    "name": "Nansi",
+    "username": "test"
+  },
+  "document": {
+    "idOnChain": 5,
+    "name": "df",
+    "hash": "8a8c865887aabbb42a8c45512fc111e479731c319797fc0b46fa502ec1b5ac22",
+    "ipfsCid": "QmZQvbnKGRjqMCQgQ5Hhq9Yt6wv2r341zam6JDBoErbLwK"
+  },
+  "issuer": {
+    "name": "VeriLock College",
+    "address": "0xa254446218255BEE33f8eC52BF24b2c8d2F9c2c3"
+  },
+  "verifiedAt": "2025-12-02T11:26:39.864604+00:00",
+  "vcVersion": "1.0"
+}

@@ -263,18 +263,18 @@
       <div class="dropdown">
         <button class="dropbtn">Login ▾</button>
         <div class="dropdown-content">
-          <a href="/login/student">Student Login</a>
-          <a href="/login/faculty">College Login</a>
-          <a href="/login/company">Company Login</a>
+          <a href="{{ url_for('login', role='student') }}">Student Login</a>
+          <a href="{{ url_for('login', role='faculty') }}">College Login</a>
+          <a href="{{ url_for('login', role='company') }}">Company Login</a>
         </div>
       </div>
 
       <div class="dropdown">
         <button class="dropbtn">Sign Up ▾</button>
         <div class="dropdown-content">
-          <a href="/signup/student">Student Sign Up</a>
-          <a href="/signup/faculty">College Sign Up</a>
-          <a href="/signup/company">Company Sign Up</a>
+          <a href="{{ url_for('signup', role='student') }}">Student Sign Up</a>
+          <a href="{{ url_for('signup', role='faculty') }}">College Sign Up</a>
+          <a href="{{ url_for('signup', role='company') }}">Company Sign Up</a>
         </div>
       </div>
     </nav>
@@ -283,7 +283,7 @@
   <div class="hero">
   <div class="logo-container">
     <video autoplay loop muted playsinline class="logo-video">
-      <source src="static/VeriLock.mp4" type="video/mp4">
+      <source src="{{ url_for('static', filename='VeriLock.mp4') }}" type="video/mp4">
       Your browser does not support the video tag.
     </video>
   </div>

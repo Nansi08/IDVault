@@ -1,1 +1,14 @@
-{}
+{
+  "hr@vericompany.com": {
+    "name": "Veri Company HR",
+    "password": "verify789",
+    "wallet": "0x39a89a934d60b6E529e2ff0f762830Bfd9367E8f",
+    "organization": "Veri Company"
+  },
+  "test@company.com": {
+    "name": "test",
+    "password": "12345",
+    "wallet": "0x39a89a934d60b6E529e2ff0f762830Bfd9367E8f",
+    "organization": "verilock"
+  }
+}

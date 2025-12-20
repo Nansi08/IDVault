@@ -12,7 +12,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -1134,10 +1135,70 @@
       "links": {},
       "address": "0xE34A7a63Ea46D7d616b326a821F76F9276254517",
       "transactionHash": "0x2d916ecca4a2b0cdbc99d4675c597f9fbaafd0683d114e4bd4bf31cabdd9a201"
+    },
+    "1764320064993": {
+      "events": {},
+      "links": {},
+      "address": "0xc37376b922345b7610C76C25aFC95683b6fa79A0",
+      "transactionHash": "0xb6ed34f412425d2a939949313911d1735a6234f514d8ef679a882c58e82c5021"
+    },
+    "1764588361126": {
+      "events": {},
+      "links": {},
+      "address": "0x656ABaC9452815225BA70053a6633b3dB4a96d7c",
+      "transactionHash": "0x313cc6c3a5bf966d379e53034e64329873cee1a95060dcf29110305ef1994080"
+    },
+    "1764589565718": {
+      "events": {},
+      "links": {},
+      "address": "0x82AC259Ad3A02C0340277FD71d0469BCdeb39a9A",
+      "transactionHash": "0x374def8ababeba6de715f3bf38a73f564126d7286d1bcb41e2c47fb96284ca65"
+    },
+    "1764666871483": {
+      "events": {},
+      "links": {},
+      "address": "0x08cfAE9cd91F7a4695433F814310576a17851B0f",
+      "transactionHash": "0xdb8e69190220ae994480998ce96bd5461c08158ad7e8988ebf155c26afdc63d4"
+    },
+    "1764668039130": {
+      "events": {},
+      "links": {},
+      "address": "0x62b98E6e241926b6138ff74ACED926c4c284E1C8",
+      "transactionHash": "0xa82c1333356248aa95dd09c24e4535794517073d55b8cbb277be5f5389882edf"
+    },
+    "1764668254587": {
+      "events": {},
+      "links": {},
+      "address": "0x75a509ff01F49354FB756e92e7a6A582956826B0",
+      "transactionHash": "0x3a30d9bd8c71fa6b84f2fd058a11f40049878635da21da8b87c0bdb707566ce0"
+    },
+    "1764669026936": {
+      "events": {},
+      "links": {},
+      "address": "0x00C21aE7006d40fcA50389060840491B7aae76a9",
+      "transactionHash": "0xa359665c5d51fd1ce78e36c34e662db37850b8324325b043fa2e53f15986401e"
+    },
+    "1764669401163": {
+      "events": {},
+      "links": {},
+      "address": "0x73FCf8754825Ce78B6A93ae76CFdbA137B92Df8a",
+      "transactionHash": "0x46281f08b6a2338d256a40597dbe092289b789eb96a0814f56c2e5a9dd30df8a"
+    },
+    "1766130157076": {
+      "events": {},
+      "links": {},
+      "address": "0x501D8afeF0D77F4A93E392B34Ab8d10113a3ad37",
+      "transactionHash": "0x94f75ac424d79fe92c29f226cff1faf9a102aead2bff4df8ed49ca199a61002c"
+    },
+    "1766221212821": {
+      "events": {},
+      "links": {},
+      "address": "0xe07344a0d0BC84f69450F613bcec152F5AcDE2ED",
+      "transactionHash": "0xd889150e2f63fba951557cefb2689a873dbb7a40c31702d8b24c66cae21aa33f"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-11-06T07:45:45.965Z",
+  "updatedAt": "2025-12-20T09:06:07.417Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",
